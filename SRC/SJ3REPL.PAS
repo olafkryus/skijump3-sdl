@@ -300,7 +300,7 @@ var filenames : array[0..MaxReplays] of FileStr;
      if (SJ3UNIT.KeyPressed) then
       begin
        SJ3UNIT.readkbd(ch,ch2);
-       if {(ch2=#80) or (ch2=#72) or} (upcase(ch)='P') then mode:=3;
+       if {(ch2=#80) or (ch2=#72) or} (ch='P') then mode:=3;
        if (ch2=#77) then if (mode=1) then mode:=3 else mode:=1;
        if (ch2=#75) then if (mode=2) then mode:=3 else mode:=2;
        if (ch2=#68) then ch:=#27;
