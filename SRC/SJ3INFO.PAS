@@ -807,16 +807,16 @@ var hill, y : integer;
         dohill(Cuphills+1,3);
         dec(CupHills);
        end;
-      if (upcase(ch)=paraletter(lstr(285))) then if (selectload=0) then str1:=HillSummary;
-      if (upcase(ch)=paraletter(lstr(286))) and (CupHills>0) then if (saveset=0) then str1:=HillSummary;
-      if (upcase(ch)=paraletter(lstr(288))) then
+      if (ch=paraletter(lstr(285))) then if (selectload=0) then str1:=HillSummary;
+      if (ch=paraletter(lstr(286))) and (CupHills>0) then if (saveset=0) then str1:=HillSummary;
+      if (ch=paraletter(lstr(288))) then
        begin
         inc(sortby);
         if (sortby=2) then sortby:=0;
         doscreen;
        end;
 
-      if (upcase(ch)=paraletter(lstr(287))) then { randomize }
+      if (ch=paraletter(lstr(287))) then { randomize }
        begin
         if (cuphills < maxcustomhills) then
          begin

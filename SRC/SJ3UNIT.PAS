@@ -274,11 +274,13 @@ function ReadKey : char ; assembler ; { toimii melkein }
 procedure readkbd(var tempch,tempch2:char);
 begin
   SDLPort.WaitForKeyPress(tempch,tempch2);
+  tempch:=SJ3HELP.upch(tempch);
 end;
 
 procedure readch(var tempch,tempch2:char);
 begin
   SDLPort.GetTextInput(tempch,tempch2);
+  tempch:=SJ3HELP.upch(tempch);
 end;
 
 function KeyPressed : boolean;
@@ -995,7 +997,6 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
    case (ch) of
    '0'..'9' : index:=ord(ch)-48;
    'A'..'L' : if (phase<>6) then index:=ord(ch)-55; { me halutaan ett„ E on edit }
-   'a'..'l' : index:=ord(ch)-87;
    end;
 
    NormalizeIndex;
@@ -1023,7 +1024,7 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
    xx:=x-6;
    yy:=y-3+((index-1)*height);
 
-   if (phase=6) and ((ch=#13) or (upcase(ch)='E') or (ch=#9)) then
+   if (phase=6) and ((ch=#13) or (ch='E') or (ch=#9)) then
     begin
      index:=tab;
      out:=true;
@@ -2059,7 +2060,7 @@ begin
 
  #48..#57 : str1:=txt(ord(ch.A)-48);
  #65..#90 : str1:=ch.A;
- #97..#122 : str1:=upcase(ch.A);
+ #97..#122 : str1:=SJ3HELP.upch(ch.A);
 
  end;
 
@@ -2139,7 +2140,6 @@ begin
             fillarea(180,y-2,319,y+7,63);
 
             getkey(185,y,245,tch.A,tch.B);
-            tch.A:=upcase(tch.A);
 
             str2:=keyname(kword(tch.A,tch.B));
 
@@ -2765,7 +2765,7 @@ begin
  getch(80+temp,110,243,ch,ch2);
 
  tempboo:=false;
- if (upcase(ch) = lch(6,1)) then tempboo:=true;
+ if (ch = lch(6,1)) then tempboo:=true;
 
  clearchs;
 

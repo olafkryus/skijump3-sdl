@@ -1450,7 +1450,7 @@ begin
     begin
      SJ3UNIT.readkbd(ch,ch2);
      if (ch=#0) and (ch2=#68) then begin cupslut:=true; ch:=#27; end;
-     if (upcase(ch)=lch(60,1)) then
+     if (ch=lch(60,1)) then
       begin
        SetupMenu;
        ch:=#1;
@@ -1573,7 +1573,6 @@ begin
   if (SJ3UNIT.KeyPressed) then
    begin
     SJ3UNIT.readkbd(ch,ch2);
-    ch:=upcase(ch);
     if (ch=#0) and (ch2=#68) then begin cupslut:=true; ch:=#27; end;
     if (not cjumper) and ((kword(ch,ch2)=K[2]) or (ch=#13)) then out:=true; { liikkeelle }
     if (ch=#0) and (ch2=#63) and (
@@ -1680,7 +1679,6 @@ begin
    if (SJ3UNIT.KeyPressed) then
       begin
        SJ3UNIT.readkbd(ch,ch2);
-       ch:=upcase(ch);
 
 {       if (cjumper) then ch:=#1; }
 
@@ -1710,8 +1708,8 @@ begin
       end;
 
 
-{       if (ch='q') then kulma1:=49;
-        if (ch='w') then kulma1:=51; }
+{       if (ch='Q') then kulma1:=49;
+        if (ch='W') then kulma1:=51; }
 
 {     if (matka=0) then beep(5); }
 
@@ -1759,15 +1757,15 @@ begin
 
        end; { if (cjumper) }
 
-{       if (upcase(ch)='T') then Landing:=1;
-       if (upcase(ch)='R') then Landing:=2; }
+{       if (ch='T') then Landing:=1;
+       if (ch='R') then Landing:=2; }
        if (kword(ch,ch2)=K[4]) then Landing:=1;
        if (kword(ch,ch2)=K[5]) then Landing:=2;
 
        if (kword(ch,ch2)=K[3]) and (kulma1<=600) then kulma1:=kulma1+round(Ext(kulma1)/4);
        if (kword(ch,ch2)=K[2]) and (Landing=0) and (kulma1>0) then kulma1:=kulma1-round(Ext(kulma1)/5);
 
-{       if (ch='x') then pl:=0.1; }
+{       if (ch='X') then pl:=0.1; }
 
         { ylirotaatio }
        if (kulma1<50) then begin pl:=pl+0.0001-(Ext(kulma1-50)/18000); {beep(1);} end;
@@ -2427,11 +2425,7 @@ begin
 
         Ch:=#0;
 
-        if (SJ3UNIT.KeyPressed) then
-         begin
-          SJ3UNIT.readkbd(ch,ch2);
-          ch:=upcase(ch);
-         end;
+        if (SJ3UNIT.KeyPressed) then SJ3UNIT.readkbd(ch,ch2);
         if (ch=#0) and (Ch2=#68) then begin cupslut:=true; ch:=#27; end;
         if (Ch=#27) or (Ch=#13) then Out:=True;
         if (Ch='P') then SJ3UNIT.readkbd(ch,ch2);
@@ -2722,7 +2716,7 @@ begin
     str1:=profile[actprofile].realname;
     if (str1='') then str1:=profile[actprofile].name;
 
-    if (upcase(ch)=lch(298,2)) then
+    if (ch=lch(298,2)) then
      begin
       temp:=replayinfo(replayfilename, str1, replayname, nytmaki, hp);
       if (temp=0) then temp:=writereplay(str1, replayname);
@@ -4095,7 +4089,7 @@ var str1 : string;
   if (num=0) then
    begin
 {$IFDEF REG}
-    if (ch='s') or (ch='S') or (LCT) then
+    if (ch='S') or (LCT) then
      if (not cupslut) then showstats;
 {$ENDIF}
     if (osakilpailu=6) then sorthighs(1);
@@ -5145,7 +5139,7 @@ begin
 
 {    eka:=true; }  { hullu! }
 
-    if (ch<>'S') and (ch<>'s') then { 2. kierros }
+    if (ch<>'S') then { 2. kierros }
      for index:=1 to 4 do
       begin
 
@@ -5174,7 +5168,7 @@ begin
 
 {       eka:=true; }
 
-      if (ch='S') or (ch='s') then { skippaus (?) }
+      if (ch='S') then { skippaus (?) }
        begin
         for temp:=1 to 15 do
          luett[temp]:=0;
