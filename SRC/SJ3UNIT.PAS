@@ -276,6 +276,11 @@ begin
   SDLPort.WaitForKeyPress(tempch,tempch2);
 end;
 
+procedure readch(var tempch,tempch2:char);
+begin
+  SDLPort.GetTextInput(tempch,tempch2);
+end;
+
 function KeyPressed : boolean;
 begin
   KeyPressed:=SDLPort.KeyPressed;
@@ -389,7 +394,7 @@ begin
   fillbox(xx,yy+6,xx+4,yy+6,col);
   DrawScreen;
 
-  sdlport.GetTextInput(tempch,tempch2);
+  SJ3UNIT.readch(tempch,tempch2);
 
  until ((tempch<>#0) or (tempch2<>#0));
 
