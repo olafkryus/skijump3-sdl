@@ -437,7 +437,7 @@ begin
         keyMod := event.key.keysym._mod;
 
         // SDL version specific shortcuts
-        if (HandleSDLVersionShortcuts(event.key.keysym)) then exit;
+        if (HandleSDLVersionShortcuts(event.key.keysym)) then continue;
 
         // Special cases for key combinations used throughout the game.
         // Check for Right Alt/AltGr first, since pressing it can make Left Ctrl look as pressed too.
