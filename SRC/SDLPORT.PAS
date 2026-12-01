@@ -305,9 +305,155 @@ begin
   end;
 end;
 
+function GetIBMScancode(SDLScancode : TSDL_ScanCode) : char;
+var ch2 : char;
+begin
+  { ignoring those scancodes that were not put into the INT 16h buffer by the INT 09h handler }
+  case SDLScancode of
+    SDL_SCANCODE_ESCAPE : ch2:=#1;
+    SDL_SCANCODE_1 : ch2:=#2;
+    SDL_SCANCODE_2 : ch2:=#3;
+    SDL_SCANCODE_3 : ch2:=#4;
+    SDL_SCANCODE_4 : ch2:=#5;
+    SDL_SCANCODE_5 : ch2:=#6;
+    SDL_SCANCODE_6 : ch2:=#7;
+    SDL_SCANCODE_7 : ch2:=#8;
+    SDL_SCANCODE_8 : ch2:=#9;
+    SDL_SCANCODE_9 : ch2:=#10;
+    SDL_SCANCODE_0 : ch2:=#11;
+    SDL_SCANCODE_MINUS : ch2:=#12;
+    SDL_SCANCODE_EQUALS : ch2:=#13;
+    SDL_SCANCODE_BACKSPACE : ch2:=#14;
+    SDL_SCANCODE_TAB : ch2:=#15;
+
+    SDL_SCANCODE_Q : ch2:=#16;
+    SDL_SCANCODE_W : ch2:=#17;
+    SDL_SCANCODE_E : ch2:=#18;
+    SDL_SCANCODE_R : ch2:=#19;
+    SDL_SCANCODE_T : ch2:=#20;
+    SDL_SCANCODE_Y : ch2:=#21;
+    SDL_SCANCODE_U : ch2:=#22;
+    SDL_SCANCODE_I : ch2:=#23;
+    SDL_SCANCODE_O : ch2:=#24;
+    SDL_SCANCODE_P : ch2:=#25;
+    SDL_SCANCODE_LEFTBRACKET : ch2:=#26;
+    SDL_SCANCODE_RIGHTBRACKET : ch2:=#27;
+    SDL_SCANCODE_KP_ENTER, SDL_SCANCODE_RETURN : ch2:=#28;
+
+    SDL_SCANCODE_A : ch2:=#30;
+    SDL_SCANCODE_S : ch2:=#31;
+    SDL_SCANCODE_D : ch2:=#32;
+    SDL_SCANCODE_F : ch2:=#33;
+    SDL_SCANCODE_G : ch2:=#34;
+    SDL_SCANCODE_H : ch2:=#35;
+    SDL_SCANCODE_J : ch2:=#36;
+    SDL_SCANCODE_K : ch2:=#37;
+    SDL_SCANCODE_L : ch2:=#38;
+    SDL_SCANCODE_SEMICOLON : ch2:=#39;
+    SDL_SCANCODE_APOSTROPHE : ch2:=#40;
+    SDL_SCANCODE_GRAVE : ch2:=#41;
+    SDL_SCANCODE_BACKSLASH, SDL_SCANCODE_NONUSHASH : ch2:=#43;
+
+    SDL_SCANCODE_NONUSBACKSLASH : ch2:=#86;
+    SDL_SCANCODE_Z : ch2:=#44;
+    SDL_SCANCODE_X : ch2:=#45;
+    SDL_SCANCODE_C : ch2:=#46;
+    SDL_SCANCODE_V : ch2:=#47;
+    SDL_SCANCODE_B : ch2:=#48;
+    SDL_SCANCODE_N : ch2:=#49;
+    SDL_SCANCODE_M : ch2:=#50;
+    SDL_SCANCODE_COMMA : ch2:=#51;
+    SDL_SCANCODE_PERIOD : ch2:=#52;
+    SDL_SCANCODE_KP_DIVIDE, SDL_SCANCODE_SLASH : ch2:=#53;
+    SDL_SCANCODE_KP_MULTIPLY : ch2:=#55;
+
+    SDL_SCANCODE_SPACE : ch2:=#57;
+
+    SDL_SCANCODE_F1 : ch2:=#59;
+    SDL_SCANCODE_F2 : ch2:=#60;
+    SDL_SCANCODE_F3 : ch2:=#61;
+    SDL_SCANCODE_F4 : ch2:=#62;
+    SDL_SCANCODE_F5 : ch2:=#63;
+    SDL_SCANCODE_F6 : ch2:=#64;
+    SDL_SCANCODE_F7 : ch2:=#65;
+    SDL_SCANCODE_F8 : ch2:=#66;
+    SDL_SCANCODE_F9 : ch2:=#67;
+    SDL_SCANCODE_F10 : ch2:=#68;
+
+    SDL_SCANCODE_KP_7, SDL_SCANCODE_HOME : ch2:=#71;
+    SDL_SCANCODE_KP_8, SDL_SCANCODE_UP : ch2:=#72;
+    SDL_SCANCODE_KP_9, SDL_SCANCODE_PAGEUP : ch2:=#73;
+    SDL_SCANCODE_KP_MINUS : ch2:=#74;
+    SDL_SCANCODE_KP_4, SDL_SCANCODE_LEFT : ch2:=#75;
+    SDL_SCANCODE_KP_5 : ch2:=#76;
+    SDL_SCANCODE_KP_6, SDL_SCANCODE_RIGHT : ch2:=#77;
+    SDL_SCANCODE_KP_PLUS : ch2:=#78;
+    SDL_SCANCODE_KP_1, SDL_SCANCODE_END : ch2:=#79;
+    SDL_SCANCODE_KP_2, SDL_SCANCODE_DOWN : ch2:=#80;
+    SDL_SCANCODE_KP_3, SDL_SCANCODE_PAGEDOWN : ch2:=#81;
+    SDL_SCANCODE_KP_0, SDL_SCANCODE_INSERT : ch2:=#82;
+    SDL_SCANCODE_KP_PERIOD, SDL_SCANCODE_DELETE : ch2:=#83;
+  else
+    ch2:=#0;
+  end;
+
+  GetIBMScancode:=ch2;
+end;
+
+procedure GetDOSKeyCodes(keysym: TSDL_KeySym; var ch1, ch2:char);
+var scancode: TSDL_ScanCode;
+    keyPressed: TSDL_KeyCode;
+    keyMod: UInt16;
+begin
+  ch1:=#0;
+  ch2:=#0;
+
+  scancode := keysym.scancode;
+  keyPressed := keysym.sym;
+  keyMod := keysym._mod;
+
+  if ((keyMod and KMOD_GUI) > 0) then exit;
+  if ((keyMod and KMOD_MODE) > 0) then exit;
+
+  ch2:=GetIBMScancode(scancode);
+  if ((keyPressed and SDLK_SCANCODE_MASK)=0) then ch1:=UTF8ToCP865(keyPressed);
+
+  if ((keyMod and KMOD_ALT) > 0) then
+    case ch2 of
+      #2..#13 : ch2:=chr(ord(ch2) + 118); { 1-0, minus, equals }
+      #59..#68 : ch2:=chr(ord(ch2) + 45); { F1-F10 }
+      #16..#25, #30..#38, #44..#50, #57 : ; { pass-through for A-Z and Space }
+    else
+      begin ch1:=#0; ch2:=#0; end;
+    end;
+
+  if ((keyMod and KMOD_CTRL) > 0) then
+    case ch2 of
+      #3 : ch1:=#0; { Ctrl+2 -> #0 }
+      #16..#25, #30..#38, #44..#50 : ch1:=chr(ord(ch1) - 96); { Ctrl+A-Z -> #1..#26 }
+      #26..#27, #43 : ch1:=chr(ord(ch1) - 64); { Ctrl+brackets/backslash -> #27..#29 }
+      #7 : ch1:=#30; { Ctrl+6 -> #30 }
+      #12 : ch1:=#31; { Ctrl+minus -> #31 }
+      #14 : ch1:=#127; { Ctrl+Backspace -> #127 (DEL) }
+      #28 : ch1:=#10; { Ctrl+Enter -> #10 (LF) }
+
+      #71 : ch2:=#119; { Ctrl+Home }
+      #73 : ch2:=#132; { Ctrl+PageUp }
+      #75 : ch2:=#115; { Ctrl+Left }
+      #77 : ch2:=#116; { Ctrl+Right }
+      #79 : ch2:=#117; { Ctrl+End }
+      #81 : ch2:=#118; { Ctrl+PageDown }
+
+    #1, #57 : ; { pass-through for Esc and Space }
+    else
+      begin ch1:=#0; ch2:=#0; end;
+    end;
+end;
+
 function KeyPressed : boolean;
 var event : TSDL_Event;
     pressed: boolean;
+    ch1, ch2 : char;
 begin
   pressed:=false;
 
@@ -329,23 +475,14 @@ begin
 
     if event.type_= SDL_KEYDOWN then
     begin
-      // Ignore modifier and status keys, since they did not trigger a keypress in DOS version.
-      // F11, F12 and probably others were ignored too, but that would probably be counterintuitive.
-      case event.key.keysym.sym of
-        SDLK_LCTRL, SDLK_RCTRL,
-        SDLK_LSHIFT, SDLK_RSHIFT,
-        SDLK_LALT, SDLK_RALT,
-        SDLK_LGUI, SDLK_RGUI,
-        SDLK_CAPSLOCK, SDLK_SCROLLLOCK, SDLK_NUMLOCKCLEAR,
-        SDLK_PRINTSCREEN, SDLK_SYSREQ, SDLK_PAUSE:
-        ; // Keypress ignored
-      else
+      GetDOSKeyCodes(event.key.keysym,ch1,ch2);
+
+      if (ch2<>#0) then
         begin
           pressed:=true;
           SDL_PushEvent(@event);
           break;
         end;
-      end;
     end;
   end;
   KeyPressed:=pressed
@@ -411,188 +548,17 @@ end;
 
 procedure WaitForKeyPress(var ch1, ch2:char);
 var event : TSDL_Event;
-    scancode: TSDL_ScanCode;
-    keyPressed: TSDL_KeyCode;
-    keyMod: UInt16;
 begin
-  ch1:=#0;
-  ch2:=#0;
-  // Setting ch2 to a correct scancode value for the key pressed can be largely ignored.
-  // It is only checked by the game for special keys, where ch1 is checked or assumed to be 0.
-  // This also means that the game cannot differentiate between different keys producing the same character.
-
   while (true) do
   begin
     while SDL_PollEvent(@event) = 1 do
     begin
       if event.type_= SDL_KEYDOWN then
       begin
-        scancode := event.key.keysym.scancode;
-        keyPressed := event.key.keysym.sym;
-        keyMod := event.key.keysym._mod;
-
         // SDL version specific shortcuts
         if (HandleSDLVersionShortcuts(event.key.keysym)) then exit;
 
-        // Special cases for key combinations used throughout the game.
-        // Check for Right Alt/AltGr first, since pressing it can make Left Ctrl look as pressed too.
-        if ((keyMod and KMOD_MODE) > 0) then exit;
-        if ((keyMod and KMOD_RALT) > 0) then exit;
-        if ((keyMod and KMOD_LALT) > 0) then
-        begin
-          Case keyPressed of
-            SDLK_x: begin ch1:=#0; ch2:=#45; exit end; {ALT-X}
-          else
-            exit
-          end;
-        end;
-        if ((keyMod and KMOD_CTRL) > 0) then
-        begin
-          Case keyPressed of
-            SDLK_c: begin ch1:=#3; exit end; {CTRL-C}
-          else
-            exit
-          end;
-        end;
-        if ((keyMod and KMOD_GUI) > 0) then exit;
-
-        // Handle conversion of letters to uppercase.
-        // Convert only if Caps Lock is off and Shift is pressed or vice versa.
-        if (
-            ((keyMod and KMOD_SHIFT) > 0) xor ((keyMod and KMOD_CAPS) > 0)
-        ) then
-        begin
-          Case keypressed of
-            97..122, 224..246, 248..254: keyPressed:=TSDL_KeyCode(keyPressed - 32);
-          end;
-        end;
-
-        // If modifier is Shift, convert the key pressed accordingly.
-        // For special keys, standard US QWERTY layout is assumed.
-        if ((keyMod and KMOD_SHIFT) > 0) then
-        begin
-          Case keyPressed of
-            65..90, 97..122, 190..214, 216..222, 224..246, 248..254: ; // Already handled above
-            SDLK_1 : keyPressed:=SDLK_EXCLAIM;
-            SDLK_2 : keyPressed:=SDLK_AT;
-            SDLK_3 : keyPressed:=SDLK_HASH;
-            SDLK_4 : keyPressed:=SDLK_DOLLAR;
-            SDLK_5 : keyPressed:=SDLK_PERCENT;
-            SDLK_6 : keyPressed:=SDLK_CARET;
-            SDLK_7 : keyPressed:=SDLK_AMPERSAND;
-            SDLK_8 : keyPressed:=SDLK_ASTERISK;
-            SDLK_9 : keyPressed:=SDLK_LEFTPAREN;
-            SDLK_0 : keyPressed:=SDLK_RIGHTPAREN;
-            SDLK_MINUS : keyPressed:=SDLK_UNDERSCORE;
-            SDLK_EQUALS : keyPressed:=SDLK_PLUS;
-            SDLK_LEFTBRACKET : keyPressed:=TSDL_KeyCode('{');
-            SDLK_RIGHTBRACKET : keyPressed:=TSDL_KeyCode('}');
-            SDLK_SEMICOLON : keyPressed:=SDLK_COLON;
-            SDLK_QUOTE : keyPressed:=SDLK_QUOTEDBL;
-            SDLK_BACKQUOTE : keyPressed:=TSDL_KeyCode('~');
-            SDLK_BACKSLASH : keyPressed:=TSDL_KeyCode('|');
-            SDLK_COMMA : keyPressed:=SDLK_LESS;
-            SDLK_PERIOD : keyPressed:=SDLK_GREATER;
-            SDLK_SLASH : keyPressed:=SDLK_QUESTION;
-          else
-            exit
-          end;
-        end;
-
-        // If NumLock modifier is not set, convert the charaters accordingly
-        if ((keyMod and KMOD_NUM) = 0) then
-        begin
-          Case keyPressed of
-            SDLK_KP_1 : keyPressed:=SDLK_END;
-            SDLK_KP_2 : keyPressed:=SDLK_DOWN;
-            SDLK_KP_3 : keyPressed:=SDLK_PAGEDOWN;
-            SDLK_KP_4 : keyPressed:=SDLK_LEFT;
-            SDLK_KP_5 : begin ch1:=#0; ch2:=#76; exit end;
-            SDLK_KP_6 : keyPressed:=SDLK_RIGHT;
-            SDLK_KP_7 : keyPressed:=SDLK_HOME;
-            SDLK_KP_8 : keyPressed:=SDLK_UP;
-            SDLK_KP_9 : keyPressed:=SDLK_PAGEUP;
-            SDLK_KP_0 : keyPressed:=SDLK_INSERT;
-            SDLK_KP_PERIOD : keyPressed:=SDLK_DELETE;
-          end;
-        end;
-
-        // Merge keypad characters with their regular counterparts.
-        // It is not needed to differentiate between them, since the scancode isn't checked for normal characters.
-        // Checks for Shift and Num Lock were already done, so they won't interfere with the merge.
-        Case keyPressed of
-          SDLK_KP_DIVIDE : keyPressed:=SDLK_SLASH;
-          SDLK_KP_MULTIPLY : keyPressed:=SDLK_ASTERISK;
-          SDLK_KP_MINUS : keyPressed:=SDLK_MINUS;
-          SDLK_KP_PLUS : keyPressed:=SDLK_PLUS;
-          SDLK_KP_ENTER : keyPressed:=SDLK_RETURN;
-          SDLK_KP_1 : keyPressed:=SDLK_1;
-          SDLK_KP_2 : keyPressed:=SDLK_2;
-          SDLK_KP_3 : keyPressed:=SDLK_3;
-          SDLK_KP_4 : keyPressed:=SDLK_4;
-          SDLK_KP_5 : keyPressed:=SDLK_5;
-          SDLK_KP_6 : keyPressed:=SDLK_6;
-          SDLK_KP_7 : keyPressed:=SDLK_7;
-          SDLK_KP_8 : keyPressed:=SDLK_8;
-          SDLK_KP_9 : keyPressed:=SDLK_9;
-          SDLK_KP_0 : keyPressed:=SDLK_0;
-          SDLK_KP_PERIOD : keyPressed:=SDLK_PERIOD;
-          SDLK_KP_EQUALS : keyPressed:=SDLK_EQUALS;
-        end;
-
-        ch1:=UTF8ToCP865(keyPressed);
-
-        Case keyPressed of
-          SDLK_F1 : ch2:=#59;
-          SDLK_F2 : ch2:=#60;
-          SDLK_F3 : ch2:=#61;
-          SDLK_F4 : ch2:=#62;
-          SDLK_F5 : ch2:=#63;
-          SDLK_F6 : ch2:=#64;
-          SDLK_F7 : ch2:=#65;
-          SDLK_F8 : ch2:=#66;
-          SDLK_F9 : ch2:=#67;
-          SDLK_F10 : ch2:=#68;
-
-          SDLK_LEFT : ch2:=#75;
-          SDLK_RIGHT : ch2:=#77;
-          SDLK_UP : ch2:=#72;
-          SDLK_DOWN : ch2:=#80;
-
-          SDLK_INSERT : ch2:=#82;
-          SDLK_DELETE : ch2:=#83;
-          SDLK_HOME : ch2:=#71;
-          SDLK_END : ch2:=#79;
-          SDLK_PAGEUP : ch2:=#73;
-          SDLK_PAGEDOWN : ch2:=#81;
-
-          SDLK_a : ch2:=#30;
-          SDLK_b : ch2:=#48;
-          SDLK_c : ch2:=#46;
-          SDLK_d : ch2:=#32;
-          SDLK_e : ch2:=#18;
-          SDLK_f : ch2:=#33;
-          SDLK_g : ch2:=#34;
-          SDLK_h : ch2:=#35;
-          SDLK_i : ch2:=#23;
-          SDLK_j : ch2:=#36;
-          SDLK_k : ch2:=#37;
-          SDLK_l : ch2:=#38;
-          SDLK_m : ch2:=#50;
-          SDLK_n : ch2:=#49;
-          SDLK_o : ch2:=#24;
-          SDLK_p : ch2:=#25;
-          SDLK_q : ch2:=#16;
-          SDLK_r : ch2:=#19;
-          SDLK_s : ch2:=#31;
-          SDLK_t : ch2:=#20;
-          SDLK_u : ch2:=#22;
-          SDLK_v : ch2:=#47;
-          SDLK_w : ch2:=#17;
-          SDLK_x : ch2:=#45;
-          SDLK_y : ch2:=#21;
-          SDLK_z : ch2:=#44;
-        end;
+        GetDOSKeyCodes(event.key.keysym,ch1,ch2);
         exit;
       end;
     end;
