@@ -29,6 +29,7 @@ function paraletter(str1:string):char;
 function txtp(jokuluku:longint):string;
 function txt(jokuluku:longint):string;
 function num(jokustr:string):longint;
+function upch(ch1:char):char;
 function upstr(str1:string):string;
 function nmstr(str1:string):string;
 function toansi(str1:string):string;
@@ -309,6 +310,26 @@ begin
 end;
 
 
+function upch(ch1:char):char;
+var outchr : char;
+begin
+
+ case ch1 of
+  'Ü' : outchr:='è';
+  'Ñ' : outchr:='é';
+  'î' : outchr:='ô';
+  'Å' : outchr:='ö';
+  'õ' : outchr:='ù';
+  'ë' : outchr:='í';
+ else
+  outchr:=upcase(ch1);
+ end;
+
+ upch:=outchr;
+
+end;
+
+
 function upstr(str1:string):string;
 var outstr : string;
     index  : integer;
@@ -317,19 +338,7 @@ begin
  outstr:=str1;
 
  for index:=1 to length(outstr) do
-  begin
-   outstr[index]:=upcase(outstr[index]);
-
-   case outstr[index] of
-   'Ü' : outstr[index]:='è';
-   'Ñ' : outstr[index]:='é';
-   'î' : outstr[index]:='ô';
-   'Å' : outstr[index]:='ö';
-   'õ' : outstr[index]:='ù';
-   'ë' : outstr[index]:='í';
-   end;
-
-  end;
+   outstr[index]:=upch(outstr[index]);
 
  upstr:=outstr;
 

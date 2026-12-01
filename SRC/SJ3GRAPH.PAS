@@ -363,8 +363,7 @@ begin
 
  p:=0;  { siirtymÑ }
 
- for i:=1 to length(s) do
-   s[i]:=upcase(s[i]);
+ s:=SJ3HELP.upstr(s);
 
  for i:=1 to length(s) do
   begin
@@ -379,9 +378,9 @@ begin
    '0'      : t:=29;
    '1'..'9' : t:=ord(chh)-19;
    'A'..'Z' : t:=ord(chh)-65;
-   'Ü','è'  : t:=26;
-   'Ñ','é'  : t:=27;
-   'î','ô'  : t:=28;
+   'è'      : t:=26;
+   'é'      : t:=27;
+   'ô'      : t:=28;
    ':'      : t:=39;
    '.'      : t:=40;
    '?'      : t:=41;
@@ -396,11 +395,11 @@ begin
    '"'      : t:=50; { tuplaheittomerkki }
    ''''     : t:=51; { yksiîheittomerkki }
    '#'      : t:=52;
-   'õ','ù'  : t:=53; { norja î eli o ja viiva halki }
-   'Å','ö'  : t:=54; { Åber y }
+   'ù'      : t:=53; { norja î eli o ja viiva halki }
+   'ö'      : t:=54; { Åber y }
    '·'      : t:=55; { stuit staffel }
    '/'      : t:=56;
-   'í','ë'  : t:=57; { AE:t }
+   'í'      : t:=57; { AE }
    '%'      : t:=58;
    end;
 
