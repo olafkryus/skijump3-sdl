@@ -461,17 +461,6 @@ begin
         end;
         if ((keyMod and KMOD_GUI) > 0) then exit;
 
-        // Handle conversion of letters to uppercase.
-        // Convert only if Caps Lock is off and Shift is pressed or vice versa.
-        if (
-            ((keyMod and KMOD_SHIFT) > 0) xor ((keyMod and KMOD_CAPS) > 0)
-        ) then
-        begin
-          Case keypressed of
-            97..122, 224..246, 248..254: keyPressed:=TSDL_KeyCode(keyPressed - 32);
-          end;
-        end;
-
         // If modifier is Shift, convert the key pressed accordingly.
         // For special keys, standard US QWERTY layout is assumed.
         if ((keyMod and KMOD_SHIFT) > 0) then
@@ -545,7 +534,16 @@ begin
           SDLK_KP_EQUALS : keyPressed:=SDLK_EQUALS;
         end;
 
-        ch1:=UTF8ToCP865(keyPressed);
+        // Handle conversion of letters to uppercase.
+        // Convert only if Caps Lock is off and Shift is pressed or vice versa.
+        Case keypressed of
+          97..122, 224..246, 248..254:
+            if (((keyMod and KMOD_SHIFT) > 0) xor ((keyMod and KMOD_CAPS) > 0))
+              then ch1:=UTF8ToCP865(keyPressed - 32)
+              else ch1:=UTF8ToCP865(keyPressed);
+        else
+          ch1:=UTF8ToCP865(keyPressed);
+        end;
 
         Case keyPressed of
           SDLK_F1 : ch2:=#59;
