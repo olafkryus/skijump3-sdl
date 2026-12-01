@@ -2078,11 +2078,11 @@ end;
 procedure DefaultKeys(var K:array of word);
 begin
 
-  K[1]:=72;
-  K[2]:=77;
-  K[3]:=75;
-  K[4]:=ord('T')*$100+20;
-  K[5]:=ord('R')*$100+19;
+  K[1]:=kword(#0,#72);
+  K[2]:=kword(#0,#77);
+  K[3]:=kword(#0,#75);
+  K[4]:=kword('T',#20);
+  K[5]:=kword('R',#19);
 
 end;
 
