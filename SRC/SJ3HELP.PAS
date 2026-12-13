@@ -112,7 +112,7 @@ end;
 procedure putsaa;
 {var ch : char; }
  begin
-  while SJ3UNIT.KeyPressed do SJ3UNIT.readkbd(ch,ch2);
+  while SJ3UNIT.KeyPressed do SJ3UNIT.readkbd(ch,ch2); // TODO?
  end;
 
 procedure clearchs;
@@ -135,7 +135,7 @@ begin
 
  tempboole:=false;
 
- SJ3UNIT.readkbd(ch,ch2);
+ SJ3UNIT.readkbd(ch,ch2); // TODO?
 
  if (ch=#0) and (ch2=#68) then tempboole:=true;
 

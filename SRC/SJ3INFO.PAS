@@ -575,17 +575,17 @@ var hill, y : integer;
     drawscreen;
 
     clearchs;
-    SJ3UNIT.readkbd(ch,ch2);
+    action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-    if (ch='+') or (ch=' ') or (ch2=#77)  or (ch2=#80) then inc(actcustom);
-    if (ch='-') or (ch2=#75) or (ch2=#72) then dec(actcustom);
-    if (ch2=#71) then actcustom:=1;
-    if (ch2=#79) then actcustom:=numcustoms;
+    if (action=ACTION_INCREASE) or (action=ACTION_CONTINUE) or (action=ACTION_CURSOR_RIGHT) or (action=ACTION_CURSOR_DOWN) then inc(actcustom);
+    if (action=ACTION_DECREASE) or (action=ACTION_CURSOR_LEFT) or (action=ACTION_CURSOR_UP) then dec(actcustom);
+    if (action=ACTION_PAGE_FIRST) then actcustom:=1;
+    if (action=ACTION_PAGE_LAST) then actcustom:=numcustoms;
 
     if (actcustom<1) then actcustom:=1;
     if (actcustom>numcustoms) then actcustom:=numcustoms;
 
-    if (ch2=#83) then { delete! }
+    if (action=ACTION_DELETE) then { delete! }
      begin
       CustomsetFileID.fileType:=SJ3File.FILETYPE_CUSTOMSET;
       CustomsetFileID.fileName:=filenames[actcustom];
@@ -603,9 +603,9 @@ var hill, y : integer;
        doscreen;
      end;
 
-    if (ch=#27) or (ch2=#68) then leave2:=true;
+    if (action=ACTION_EXIT) or (action=ACTION_TERMINATE) then leave2:=true;
 
-    if (ch=#13) then
+    if (action=ACTION_OK) then
      begin
       if (loadcustom(filenames[actcustom],sortby,HillOrder,CupHills) > 0) then
        begin
@@ -793,16 +793,16 @@ var hill, y : integer;
 
       clearchs;
 
-      SJ3UNIT.readkbd(ch,ch2);
+      action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-      if ((ch2=#71) or (ch2=#83)) then HillOrder[CupHills+1]:=1; { home }
-      if (ch2=#79) then HillOrder[CupHills+1]:=Hills; { end }
-      if ({(ch2=#72) or} (ch2=#75)) and (HillOrder[CupHills+1]>1) then dec(HillOrder[CupHills+1]);
-      if ({(ch2=#80) or} (ch2=#77)) and (HillOrder[CupHills+1]<Hills) then inc(HillOrder[CupHills+1]);
-      if (ch2=#73) and (HillOrder[CupHills+1]>5) then dec(HillOrder[CupHills+1],5);
-      if (ch2=#81) and (HillOrder[CupHills+1]<Hills-5) then inc(HillOrder[CupHills+1],5);
-      if (ch2=#68) then begin { CupHills:=1; } ch:=#27; end;
-      if ({(ch2=#83) or }(ch=#8) or (ch2=#72)) and (CupHills>0) then { delete }
+      if ((action=#ACTION_PAGE_FIRST) or (action=ACTION_DELETE)) then HillOrder[CupHills+1]:=1; { home }
+      if (action=ACTION_PAGE_LAST) then HillOrder[CupHills+1]:=Hills; { end }
+      if ({(action=ACTION_CURSOR_UP) or} (action=ACTION_CURSOR_LEFT)) and (HillOrder[CupHills+1]>1) then dec(HillOrder[CupHills+1]);
+      if ({(action=ACTION_CURSOR_DOWN) or} (action=ACTION_CURSOR_RIGHT)) and (HillOrder[CupHills+1]<Hills) then inc(HillOrder[CupHills+1]);
+      if (action=ACTION_PAGE_PREV) and (HillOrder[CupHills+1]>5) then dec(HillOrder[CupHills+1],5);
+      if (action=ACTION_PAGE_NEXT) and (HillOrder[CupHills+1]<Hills-5) then inc(HillOrder[CupHills+1],5);
+      if (action=ACTION_TERMINATE) then begin { CupHills:=1; } action:=ACTION_EXIT; end;
+      if ({(action=ACTION_DELETE) or }(action=ACTION_BACKSPACE) or (action=ACTION_CURSOR_UP)) and (CupHills>0) then { delete }
        begin
         dohill(Cuphills+1,3);
         dec(CupHills);
@@ -831,21 +831,21 @@ var hill, y : integer;
         end;
        end;
 
-    until (ch=#13) or (ch=#27) or (ch2=#80) or (ch=' ');
+    until (action=ACTION_OK) or (action=ACTION_EXIT) or (action=ACTION_CURSOR_DOWN) or (action=ACTION_CONTINUE);
 
-{     if (ch=#27) then dec(CupHills); }
+{     if (action=ACTION_EXIT) then dec(CupHills); }
 
-     if ((ch=' ') or (ch2=#80)) then
+     if ((action=ACTION_CONTINUE) or (action=ACTION_CURSOR_DOWN)) then
       begin
        if (CupHills < maxcustomhills) then inc(CupHills);
        dohill(CupHills,2);
       end;
 
-   until (ch=#13) or (ch=#27);
+   until (action=ACTION_OK) or (action=ACTION_EXIT);
 
  if (str1<>HillSummary) then SetFile:='TEMP'; { setti muuttunut, enkat menee t„nne }
 
- if ((ch2=#68) or (ch=#27)) then CupHills:=0; { kikkaillaan v„h„n... }
+ if ((action=ACTION_TERMINATE) or (action=ACTION_EXIT)) then CupHills:=0; { kikkaillaan v„h„n... }
 
  if (CupHills>0) then
   begin
@@ -1635,26 +1635,23 @@ begin
 
   DrawScreen;
 
-  SJ3UNIT.readkbd(ch,ch2);
+  action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-  if (ch=#0) then
-   begin
-    if (ch2=#71) then value:=1;
-    if (ch2=#79) then value:=65;
-    if (ch2=#72) or (ch2=#75) then dec(value);
-    if (ch2=#80) or (ch2=#77) then inc(value);
-    if (ch2=#73) then dec(value,10);
-    if (ch2=#81) then inc(value,10);
-   end;
+  if (action=ACTION_PAGE_FIRST) then value:=1;
+  if (action=ACTION_PAGE_LAST) then value:=65;
+  if (action=ACTION_CURSOR_UP) or (action=ACTION_CURSOR_LEFT) then dec(value);
+  if (action=ACTION_CURSOR_DOWN) or (action=ACTION_CURSOR_RIGHT) then inc(value);
+  if (action=ACTION_PAGE_PREV) then dec(value,10);
+  if (action=ACTION_PAGE_NEXT) then inc(value,10);
 
   if (value<0) then value:=0;
   if (value>65) then value:=65;
 
-{  if (ch=#13) and (not ok) then ch:=#1; }
+{  if (action=ACTION_OK) and (not ok) then ch:=#1; }
 
-  until (ch=#13) or (ch=#27);
+  until (action=ACTION_OK) or (action=ACTION_EXIT);
 
-  if (ch=#13) then Profile[index].replace:=value;
+  if (action=ACTION_OK) then Profile[index].replace:=value;
 
 end;
 
@@ -1765,31 +1762,30 @@ begin
 
    drawscreen;
 
-    sch1:=#1; sch2:=#1;
-    SJ3UNIT.readkbd(sch1,sch2);
+    action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-    if (sch1='+') or (sch2=#77) or (sch2=#80) then
+    if (action=ACTION_INCREASE) or (action=ACTION_CURSOR_RIGHT) or (action=ACTION_CURSOR_DOWN) then
      begin
       inc(index);
       if (index>NumPl-11) and (index<235) then index:=235;
       if (index>240) then index:=1;
      end;
 
-    if (sch1='-') or (sch2=#75) or (sch2=#72) then
+    if (action=ACTION_DECREASE) or (action=ACTION_CURSOR_LEFT) or (action=ACTION_CURSOR_UP) then
      begin
       dec(index);
       if (index<235) and (index>Numpl) then index:=NumPl-11;
       if (index<1) then index:=240;
      end;
 
-    if (sch2=#71) then index:=1;
-    if (sch2=#79) then index:=240;
+    if (action=ACTION_PAGE_FIRST) then index:=1;
+    if (action=ACTION_PAGE_LAST) then index:=240;
 
-    if (sch1=#27) or (sch2=#68) or (sch1=#13) then leave:=true;
+    if (action=ACTION_EXIT) or (action=ACTION_TERMINATE) or (action=ACTION_OK) then leave:=true;
 
    until (leave);
 
-  if (sch1=#13) then seecomps:=index;
+  if (action=ACTION_OK) then seecomps:=index;
 
 
 end;

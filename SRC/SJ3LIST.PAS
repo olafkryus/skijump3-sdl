@@ -208,32 +208,25 @@ begin
 
   good:=false;
 
-  SJ3UNIT.readkbd(ch,ch2);
+  action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-  case ch of
-  #13, #27 : begin status:=-1; good:=true; end;
+  case action of
+  ACTION_OK, ACTION_EXIT : begin status:=-1; good:=true; end;
 
-  ' ' : begin inc(page); status:=temp; good:=true; end;
+  ACTION_CONTINUE : begin inc(page); status:=temp; good:=true; end;
 
-  #3 : begin status:=-2; good:=true; end; { CTRL-C }
+  ACTION_TERMINATE : begin status:=-2; good:=true; end; { F10, ALT-X, CTRL-C }
 
-  end; { case }
+  ACTION_CURSOR_RIGHT, ACTION_PAGE_NEXT : begin inc(page); status:=temp; good:=true; end; { PgDn, A_Right }
 
-  if (ch=#0) then
-  case ch2 of
-  #68, #45 : begin status:=-2; good:=true; end; { F10, ALT-X }
-
-
-  #77,#81 : begin inc(page); status:=temp; good:=true; end; { PgDn, A_Right }
-
-  #71 : if (page>1) then { HOME }
+  ACTION_PAGE_FIRST : if (page>1) then { HOME }
          begin
           page:=1;
           status:=0;
           good:=true;
          end;
 
-  #73,#75 : if (page>1) then { PgUp, A_Left }
+  ACTION_PAGE_PREV, ACTION_CURSOR_LEFT : if (page>1) then { PgUp, A_Left }
               begin
                dec(page);
                case phase of
@@ -254,7 +247,7 @@ begin
 
  until (good);
 
- if (ch=#27) and (phase=3) then
+ if (ch=ACTION_EXIT) and (phase=3) then
   begin
    if (quitting(1)=0) then status:=-2 else ch:=#1;
   end;

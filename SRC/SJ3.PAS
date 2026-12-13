@@ -1448,13 +1448,13 @@ begin
 
    DrawScreen;
 
-   ch:=#1;
+   action:=ACTION_NONE;
 
    if (SJ3UNIT.KeyPressed) then
     begin
-     SJ3UNIT.readkbd(ch,ch2);
-     if (ch=#0) and (ch2=#68) then begin cupslut:=true; ch:=#27; end;
-     if (ch=lch(60,1)) then
+     action:=SJ3UNIT.ReadAction(SJ3UNIT.CONTEXT_JUMP);
+     if (action=ACTION_TERMINATE) then begin cupslut:=true; action:=ACTION_EXIT; end;
+     if (action=ACTION_SETUP) then
       begin
        SetupMenu;
        ch:=#1;
@@ -1468,14 +1468,14 @@ begin
 
      if (treeni) then
       begin
-       if (ch='+') then begin inc(startgate); ch:=#1; end;
-       if (ch='-') then begin dec(startgate); ch:=#1; end;
+       if (action=ACTION_INCREASE) then begin inc(startgate); ch:=ACTION_NONE; end;
+       if (action=ACTION_DECREASE) then begin dec(startgate); ch:=ACTION_NONE; end;
        if (startgate<1) then startgate:=1;
        if (startgate>30) then startgate:=30;
       end;
     end;
 
-  until (ch<>#1);
+  until (action<>ACTION_NONE);
 
   if (treeni) then maxspeed:=maxspeed+(startgate-15);
 
@@ -1576,14 +1576,14 @@ begin
 
   if (SJ3UNIT.KeyPressed) then
    begin
-    SJ3UNIT.readkbd(ch,ch2);
-    if (ch=#0) and (ch2=#68) then begin cupslut:=true; ch:=#27; end;
-    if (not cjumper) and ((ch2=K[2].B) or (ch=#13)) then out:=true; { liikkeelle }
-    if (ch=#0) and (ch2=#63) and (
+    action:=SJ3UNIT.ReadAction(CONTEXT_JUMP_START);
+    if (action=ACTION_TERMINATE) then begin cupslut:=true; action:=ACTION_EXIT; end;
+    if (not cjumper) and ((action=ACTION_ROTATE_FORWARD) or (action=ACTION_OK)) then out:=true; { liikkeelle }
+    if (ACTION_WIND_RESET) and (
      (treeni) or
      ((wcup) and (cupstyle=1) and (index=NumPl) and (kierros=1) and (osakilpailu=1))
     ) then begin Tuuli.Alusta(windplace); end;
-    if (ch=#27) then out:=true;
+    if (action=ACTION_EXIT) then out:=true;
    end;
      if (cjumper) and ((random(100)=0) or (laskuri>600)) then Out:=True;
    if (cjumper) and (random(100)=0) and (kulmalaskuri=0) then
@@ -1596,9 +1596,9 @@ begin
 
    if (kulmalaskuri=0) and (not cjumper) then
     begin
-     if (ch2=K[3].B) then kulmalaskuri:=3000;
-     if (ch2=K[4].B) then kulmalaskuri:=2000;
-     if (ch2=K[1].B) then kulmalaskuri:=1000;
+     if (action=ACTION_ROTATE_BACKWARD) then kulmalaskuri:=3000;
+     if (action=ACTION_LANDING_TELEMARK) then kulmalaskuri:=2000;
+     if (action=ACTION_TAKEOFF) then kulmalaskuri:=1000;
 
      sx:=0;
      sy:=0;
@@ -1607,7 +1607,7 @@ begin
 
    JumperAnim:=ParruAnim(kulmalaskuri);
 
-   if (ch=#27) and (cjumper) then JumperAnim:=164; { emm„ haluu tsiigaa }
+   if (action=ACTION_EXIT) and (cjumper) then JumperAnim:=164; { emm„ haluu tsiigaa }
 
   until ((Out) and (JumperAnim=164)) or (laskuri>700);
 
@@ -1682,18 +1682,18 @@ begin
 
    if (SJ3UNIT.KeyPressed) then
       begin
-       SJ3UNIT.readkbd(ch,ch2);
+       action:=SJ3UNIT.ReadAction(CONTEXT_JUMP);
 
 {       if (cjumper) then ch:=#1; }
 
-       if (ch=#0) and (ch2=#68) then
+       if (action=ACTION_TERMINATE) then
         begin
          cupslut:=true;
-         ch:=#27;
+         action:=ACTION_EXIT;
          Out:=True;
         end;
 
-       if (ch=#27) then
+       if (action=ACTION_EXIT) then
         begin
 
          if (cjumper) then
@@ -1705,9 +1705,9 @@ begin
 
         end;
 
-        if (cjumper) then begin ch:=#0; ch2:=#0; end;
+        if (cjumper) then begin action:=ACTION_NONE; end;
 
-        if (ch='P') then SJ3UNIT.readkbd(ch,ch2);
+        if (action=ACTION_PAUSE) then action:=SJ3UNIT.ReadAction(CONTEXT_JUMP);
 
       end;
 
@@ -1728,8 +1728,8 @@ begin
       if (cjumper) then
        begin
          { automatic jumper angle differentiating }
-        if (LentoAnim(kulma1) > 107) and (laskuri mod reflex = 0) then begin ch:=K[2].A; ch2:=K[2].B; end;
-        if (LentoAnim(kulma1) < 107) and (laskuri mod reflex = 0) then begin ch:=K[3].A; ch2:=K[3].B; end;
+        if (LentoAnim(kulma1) > 107) and (laskuri mod reflex = 0) then begin action:=ACTION_ROTATE_FORWARD; end;
+        if (LentoAnim(kulma1) < 107) and (laskuri mod reflex = 0) then begin action:=ACTION_ROTATE_BACKWARD; end;
 
         temp:=FindLanding(Makikulma(x));
 
@@ -2429,10 +2429,10 @@ begin
 
         Ch:=#0;
 
-        if (SJ3UNIT.KeyPressed) then SJ3UNIT.readkbd(ch,ch2);
-        if (ch=#0) and (Ch2=#68) then begin cupslut:=true; ch:=#27; end;
-        if (Ch=#27) or (Ch=#13) then Out:=True;
-        if (Ch='P') then SJ3UNIT.readkbd(ch,ch2);
+        if (SJ3UNIT.KeyPressed) then action:=SJ3UNIT.ReadAction(CONTEXT_JUMP);
+        if (action=ACTION_TERMINATE) then begin cupslut:=true; action:=ACTION_EXIT; end;
+        if (action=ACTION_EXIT) or (action=ACTION_OK) then Out:=True;
+        if (action=ACTION_PAUSE) then action:=SJ3UNIT.ReadAction(CONTEXT_JUMP);
 
         DeltaX:=Maki.X;
         DeltaY:=Maki.Y;
@@ -2701,8 +2701,8 @@ begin
         else
          if (SJ3UNIT.KeyPressed) then
           begin
-           SJ3UNIT.readkbd(ch,ch2);
-           if (ch=#0) and (ch2=#68) then cupslut:=true;
+           action:=SJ3UNIT.ReadAction(CONTEXT_JUMP);
+           if (action=ACTION_TERMINATE) then cupslut:=true;
           end;
       end;
 
@@ -3439,30 +3439,24 @@ begin
 
   good:=false;
 
-  SJ3UNIT.readkbd(ch,ch2);
+  action:=SJ3UNIT.ReadAction(CONTEXT_RESULTS);
 {  ch2:=#1; }
 
-  case ch of
-  #27 : begin index:=-1; good:=true; end;
+  case action of
+  ACTION_EXIT : begin index:=-1; good:=true; end;
 
-  ' ',#13 : begin inc(index); good:=true; end;
-  #3 : begin index:=-2; good:=true; end; { CTRL-C }
+  ACTION_CONTINUE, ACTION_OK : begin inc(index); good:=true; end;
+  ACTION_TERMINATE : begin index:=-2; good:=true; end;
 
-  end; { case }
+  ACTION_PAGE_NEXT : begin inc(index); good:=true; end;
 
-  if (ch=#0) then
-  case ch2 of
-  #68, #45 : begin index:=-2; good:=true; end; { ALT-X, F10 }
-
-  #77,#81 : begin inc(index); good:=true; end; { PgDn, A_Right }
-
-  #71 : if (index>1) then { HOME }
+  ACTION_FIRST_PAGE : if (index>1) then
          begin
           index:=1;
           good:=true;
          end;
 
-  #73,#75 : if (index>1) then { PgUp, A_Left }
+  ACTION_PAGE_PREV : if (index>1) then
               begin
                dec(index);
                good:=true;
@@ -4771,42 +4765,39 @@ begin
 
     DrawScreen;
 
-    SJ3UNIT.readkbd(ch,ch2);
+    action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-     if (ch=#13) then { tsekataan ettei sit„ pelaajaa ole jo }
+     if (action=ACTION_OK) then { tsekataan ettei sit„ pelaajaa ole jo }
       begin
        for temp:=1 to kothmaara-1 do
                 if kothpel[temp]=kothpel[kothmaara] then
                  begin
                   if (kothpel[kothmaara]<NumPl-pmaara) then inc(kothpel[kothmaara]);
                   if (beeppi) then beep(2);
-                  ch:=#1;
+                  action:=ACTION_NONE;
                  end;
               end;
 
-     if (ch=#0) then
-      begin
-       if (ch2=#71) then kothpel[kothmaara]:=1;
-       if (ch2=#79) then kothpel[kothmaara]:=NumPl-pmaara;
-       if ((ch2=#72) or (ch2=#75)) and (kothpel[kothmaara]>1) then dec(kothpel[kothmaara]);
-       if ((ch2=#80) or (ch2=#77)) and (kothpel[kothmaara]<NumPl-pmaara) then inc(kothpel[kothmaara]);
-       if (ch2=#73) and (kothpel[kothmaara]>10) then dec(kothpel[kothmaara],10);
-       if (ch2=#81) and (kothpel[kothmaara]<NumPl-9-pmaara) then inc(kothpel[kothmaara],10);
-      end;
+     if (action=ACTION_PAGE_FIRST) then kothpel[kothmaara]:=1;
+     if (action=ACTION_PAGE_LAST) then kothpel[kothmaara]:=NumPl-pmaara;
+     if ((action=ACTION_CURSOR_UP) or (action=ACTION_CURSOR_LEFT)) and (kothpel[kothmaara]>1) then dec(kothpel[kothmaara]);
+     if ((action=ACTION_CURSOR_DOWN) or (action=ACTION_CURSOR_RIGHT)) and (kothpel[kothmaara]<NumPl-pmaara) then inc(kothpel[kothmaara]);
+     if (action=ACTION_PAGE_PREV) and (kothpel[kothmaara]>10) then dec(kothpel[kothmaara],10);
+     if (action=ACTION_PAGE_NEXT) and (kothpel[kothmaara]<NumPl-9-pmaara) then inc(kothpel[kothmaara],10);
 
-     if (ch=#9) then ch:=#27;
+     if (action=ACTION_TAB) then action:=ACTION_EXIT;
 
-   until (ch=#13) or (ch=#27);
+   until (action=ACTION_OK) or (action=ACTION_EXIT);
 
-    if (ch=#27) then dec(kothmaara);
-    if (ch=#13) then
+    if (action=ACTION_EXIT) then dec(kothmaara);
+    if (action=ACTION_OK) then
      begin
       fontcolor(246);
       writefont(180,y,nsh(nimet[kothpel[kothmaara]],110));
       ewritefont(310,y,'#'+txt(kothpel[kothmaara]));
      end;
 
-  until (ch=#27) or (kothmaara=20);
+  until (action=ACTION_EXIT) or (kothmaara=20);
 
 end;
 

@@ -51,6 +51,44 @@ type Stat_type = record
 
 
 
+    Context_type = (
+      CONTEXT_MENU,
+      CONTEXT_JUMP_BEFORE,
+      CONTEXT_JUMP_START,
+      CONTEXT_JUMP,
+      CONTEXT_RESULTS
+    );
+    Action_type = (
+      ACTION_TAB,
+      ACTION_CONTINUE,
+      ACTION_OK,
+      ACTION_EXIT,
+      ACTION_TERMINATE,
+      ACTION_PAGE_FIRST,
+      ACTION_PAGE_LAST,
+      ACTION_PAGE_PREV,
+      ACTION_PAGE_NEXT,
+      ACTION_CURSOR_UP,
+      ACTION_CURSOR_LEFT,
+      ACTION_CURSOR_DOWN,
+      ACTION_CURSOR_RIGHT,
+      ACTION_CURSOR_SELECT,
+      ACTION_CURSOR_MOVE,
+      ACTION_BACKSPACE,
+      ACTION_DELETE,
+      ACTION_INCREASE,
+      ACTION_DECREASE,
+      ACTION_PAUSE,
+      ACTION_SETUP,
+      ACTION_EDIT,
+      ACTION_WIND_RESET,
+      ACTION_TAKEOFF,
+      ACTION_ROTATE_FORWARD,
+      ACTION_ROTATE_BACKWARD,
+      ACTION_LANDING_TELEMARK,
+      ACTION_LANDING_TWOFOOTED
+    );
+
 {
     Key_type = record
     JUMP1, JUMP2,
@@ -214,7 +252,7 @@ procedure makevcode(version:string;reg:boolean);
 function ReadKey : char { in lieu of Crt.ReadKey } ;
 *)
 
-procedure readkbd(var tempch,tempch2:char);
+function ReadAction(context : Context_type) : Action_type;
 function KeyPressed : boolean;
 
 (*
@@ -276,6 +314,111 @@ procedure readkbd(var tempch,tempch2:char);
 begin
   SDLPort.WaitForKeyPress(tempch,tempch2);
   tempch:=SJ3HELP.upch(tempch);
+end;
+
+function ReadAction(context : Context_type) : Action_type;
+var tempch, tempch2 : char;
+    action : Action_type;
+begin
+  readkbd(tempch,tempch2);
+
+  case context of
+    CONTEXT_MENU:
+      paraletter(lstr(285)// TODO selectload
+      paraletter(lstr(286)// TODO saveset
+      paraletter(lstr(288)// TODO sortby
+      paraletter(lstr(287) // TODO randomize
+      case tempch of
+        #0:
+          case tempch2 of
+            #71: action:=ACTION_PAGE_FIRST; // TODO?
+            #79: action:=ACTION_PAGE_LAST; // TODO?
+            #73: action:=ACTION_PAGE_PREV;
+            #81: action:=ACTION_PAGE_NEXT;
+            #72: action:=ACTION_CURSOR_UP;
+            #75: action:=ACTION_CURSOR_LEFT;
+            #80: action:=ACTION_CURSOR_DOWN;
+            #77: action:=ACTION_CURSOR_RIGHT;
+            #68, #45: action:=ACTION_TERMINATE; { F10, ALT-X }
+            #83: action:=ACTION_DELETE;
+            #59..#67: begin action:=ACTION_CURSOR_SELECT; action.index:=ord(tempch2)-58; end;
+          end;
+        #3: action:=ACTION_TERMINATE; { CTRL-C }
+        #8: action:=ACTION_BACKSPACE;
+        #9: action:=ACTION_TAB;
+        #13: action:=ACTION_OK;
+        #27: action:=ACTION_EXIT;
+        ' ': action:=ACTION_CONTINUE;
+        '+': action:=ACTION_INCREASE;
+        '-': action:=ACTION_DECREASE;
+        '0'..'9': begin action:=ACTION_CURSOR_MOVE; action.index:=ord(tempch)-48; end;
+        'A'..'L': begin action:=ACTION_CURSOR_MOVE; action.index:=ord(ch)-55; end;
+        'E': action:=ACTION_EDIT; // TODO
+      end;
+
+    CONTEXT_JUMP_BEFORE:
+      begin
+        if (tempch=lch(60,1)) then action:=ACTION_SETUP
+        else case tempch of
+          #0:
+            case tempch2 of
+              #68: action:=ACTION_TERMINATE;
+            end;
+          #27: action:=ACTION_EXIT;
+          '+': action:=ACTION_INCREASE;
+          '-': action:=ACTION_DECREASE;
+        else action:=ACTION_OK;
+        end;
+      end;
+
+    CONTEXT_JUMP_START:
+      if (tempch2=K[1].B) then action:=ACTION_TAKEOFF
+      else if (tempch2=K[2].B) then action:=ACTION_ROTATE_FORWARD
+      else if (tempch2=K[3].B) then action:=ACTION_ROTATE_BACKWARD
+      else if (tempch2=K[4].B) then action:=ACTION_LANDING_TELEMARK
+      else case tempch of
+        #0:
+          case tempch2 of
+            #63: action:=ACTION_WIND_RESET;
+            #68: action:=ACTION_TERMINATE;
+          end;
+        #13: action:=ACTION_OK;
+        #27: action:=ACTION_EXIT;
+      end;
+
+    CONTEXT_JUMP:
+      if (tempch2=K[1].B) then action:=ACTION_TAKEOFF
+      else if (tempch2=K[2].B) then action:=ACTION_ROTATE_FORWARD
+      else if (tempch2=K[3].B) then action:=ACTION_ROTATE_BACKWARD
+      else if (tempch2=K[4].B) then action:=ACTION_LANDING_TELEMARK
+      else if (tempch2=K[5].B) then action:=ACTION_LANDING_TWOFOOTED
+      else case tempch of
+        #0:
+          case tempch2 of
+            #68: action:=ACTION_TERMINATE;
+          end;
+        #13: action:=ACTION_OK;
+        #27: action:=ACTION_EXIT;
+        'P': action:=ACTION_PAUSE;
+      end;
+
+    CONTEXT_RESULTS:
+      case tempch of
+        #0:
+          case tempch2 of
+            #68, #45: action:=ACTION_TERMINATE; { F10, ALT-X }
+            #81, #77: action:=ACTION_PAGE_NEXT; { PgDn, A_Right }
+            #71: action:=ACTION_PAGE_FIRST; { HOME }
+            #73, #75: action:=ACTION_PAGE_PREV; { PgUp, A_Left }
+          end;
+        #3: action:=ACTION_TERMINATE; { CTRL-C }
+        #13: action:=ACTION_OK;
+        #27: action:=ACTION_EXIT;
+        ' ': action:=ACTION_CONTINUE;
+      end;
+  end;
+
+  readkbd:=action;
 end;
 
 procedure readch(var tempch,tempch2:char);
@@ -734,17 +877,17 @@ begin
   drawscreen;
 
   clearchs;
-  SJ3UNIT.readkbd(ch,ch2);
+  action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
   oldindex:=index;
 
-  if ((ch2=#75) or (ch='-')) and (index<=NumWcHills) and (goals[index]>4) then dec(goals[index],5);
-  if ((ch2=#77) or (ch='+')) and (index<=NumWcHills) and (goals[index]<2500) then inc(goals[index],5);
-  if (ch2=#72) and (index>1) then dec(index);
-  if (ch2=#80) and (index<(NumWcHills+1)) then inc(index);
-  if ((ch=#13) and (index=(NumWcHills+1))) or (ch2=#68) then leave:=true;
-  if (ch=#27) or (ch2=#79) then index:=(NumWcHills+1);
-  if (ch2=#71) then index:=1;
+  if ((action=ACTION_CURSOR_LEFT) or (action=ACTION_DECREASE)) and (index<=NumWcHills) and (goals[index]>4) then dec(goals[index],5);
+  if ((action=ACTION_CURSOR_RIGHT) or (action=ACTION_INCREASE)) and (index<=NumWcHills) and (goals[index]<2500) then inc(goals[index],5);
+  if (action=ACTION_CURSOR_UP) and (index>1) then dec(index);
+  if (action=ACTION_CURSOR_DOWN) and (index<(NumWcHills+1)) then inc(index);
+  if ((action=ACTION_OK) and (index=(NumWcHills+1))) or (action=ACTION_TERMINATE) then leave:=true;
+  if (action=ACTION_EXIT) or (action=ACTION_PAGE_LAST) then index:=(NumWcHills+1);
+  if (action=ACTION_PAGE_FIRST) then index:=1;
 
   drawgoal(oldindex,0);
 
@@ -970,10 +1113,10 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
 
    clearchs; oldindex:=index;
 
-  if (SJ3UNIT.KeyPressed) then SJ3UNIT.readkbd(ch,ch2);
+  if (SJ3UNIT.KeyPressed) then action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
-   case (ch2) of
-   #72,#75 :{  if (cols=2) and (tempch2=#75) and (index>tab) then dec(index,tab)
+   case (action) of
+   ACTION_CURSOR_UP, ACTION_CURSOR_LEFT :{  if (cols=2) and (tempch2=#75) and (index>tab) then dec(index,tab)
              else }
               begin
                if (index=1) then index:=GetLastIndex
@@ -981,7 +1124,7 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
                else dec(index);
               { boxcol:=32; }
               end;
-   #77,#80 :{ if (cols=2) and (tempch2=#77) then inc(index,tab)
+   ACTION_CURSOR_RIGHT, ACTION_CURSOR_DOWN :{ if (cols=2) and (tempch2=#77) then inc(index,tab)
               else }
              begin
               if (index=GetLastIndex) then index:=1
@@ -989,43 +1132,39 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
               else inc(index);
              { boxcol:=32; }
              end;
-   #59..#68 : begin
-               index:=ord(ch2)-58;
+   ACTION_CURSOR_SELECT : begin
+               index:=action.index;
                out:=true;
               end;
+   ACTION_CURSOR_MOVE : if (phase<>6) then index:=action.index; { me halutaan ett„ E on edit } // TODO
    end; { case }
-
-   case (ch) of
-   '0'..'9' : index:=ord(ch)-48;
-   'A'..'L' : if (phase<>6) then index:=ord(ch)-55; { me halutaan ett„ E on edit }
-   end;
 
    NormalizeIndex;
 
-   if (ch2=#71) then index:=1;
-   if (ch2=#79) then index:=GetLastIndex;
-   if (ch=#27) then index:=GetExitIndex;
+   if (action=ACTION_PAGE_FIRST) then index:=1;
+   if (action=ACTION_PAGE_LAST) then index:=GetLastIndex;
+   if (action=ACTION_EXIT) then index:=GetExitIndex;
 
-   if (ch2=#68) then { F10 }
+   if (action=ACTION_TERMINATE) then { F10 }
     begin
      out:=true;
      index:=GetExitIndex;
      if (phase=6) then index:=254;
     end;
 
-   if (phase<>6) and (ch=#9) and (tab>0) then
+   if (phase<>6) and (action=ACTION_TAB) and (tab>0) then
     begin { tab }
      out:=true;
      if (tab<254) then index:=tab;
      if (tab=255) then index:=GetExitIndex;
     end;
 
-   if (ch=#13) or (ch=' ') then out:=true;
+   if (action=ACTION_OK) or (action=ACTION_CONTINUE) then out:=true;
 
    xx:=x-6;
    yy:=y-3+((index-1)*height);
 
-   if (phase=6) and ((ch=#13) or (ch='E') or (ch=#9)) then
+   if (phase=6) and ((action=ACTION_OK) or (action=ACTION_EDIT) or (action=ACTION_TAB)) then
     begin
      index:=tab;
      out:=true;
@@ -1045,7 +1184,7 @@ begin  { phase: 0 - DEL ei k„y, 1 - DEL k„y, 2 - 2 columns! DEL k„y }
 
   DrawScreen;
 
-   if (ch2=#83) and (del) then begin out:=true; index:=-index; end; { delete! }
+   if (action=ACTION_DELETE) and (del) then begin out:=true; index:=-index; end; { delete! }
 
    if (phase=6) and (index<>oldindex) then out:=true;
 
@@ -2722,7 +2861,7 @@ begin
 
  getkey(xx+1,yy,243,ch,ch2);
 
-  if (ch=#0) and (ch2=#68) then begin tempboole:=true; ch:=#27; end;
+  if (ch=#0) and (ch2=#68) then begin tempboole:=true; ch:=#27; end; // TODO?
 
  waitforkey3:=tempboole;
 
@@ -2859,18 +2998,17 @@ begin
   LoadSuit(col,0);
    AsetaPaletti;
 
-  SJ3UNIT.readkbd(ch,ch2);
+  action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
    if (ch=#0) then
     begin
-     ch:=readkey;
-      if ((ch=#72) or (ch=#75)) and (col>0) then dec(col);
-      if ((ch=#80) or (ch=#77)) and (col<6) then inc(col);
+      if ((action=ACTION_CURSOR_UP) or (action=ACTION_CURSOR_LEFT)) and (col>0) then dec(col);
+      if ((action=ACTION_CURSOR_DOWN) or (action=ACTION_CURSOR_RIGHT)) and (col<6) then inc(col);
     end;
 
- until (ch=#13) or (ch=#27);
+ until (action=ACTION_OK) or (action=ACTION_EXIT);
 
- if (ch=#27) then col:=old;
+ if (action=ACTION_EXIT) then col:=old;
 
  Luehaalarit:=col;
 
@@ -3313,24 +3451,23 @@ begin
 
    gotoxy(32,2+a);
 
-   SJ3UNIT.readkbd(ch,ch2);
+   action:=SJ3UNIT.ReadAction(CONTEXT_MENU);
 
     b:=a;
 
-   if (ch=#0) then
-     case ch2 of
-      #80 : if a<mmaara then inc(a);
-      #72 : if a>1 then dec(a);
-      #71 : a:=1;
-      #79 : a:=mmaara;
- {     ' ','+' : if ht[f]=1 then ht[f]:=0 else ht[f]:=1; }
+     case action of
+      ACTION_CURSOR_DOWN : if a<mmaara then inc(a);
+      ACTION_CURSOR_UP : if a>1 then dec(a);
+      ACTION_PAGE_FIRST : a:=1;
+      ACTION_PAGE_LAST : a:=mmaara;
+ {     ACTION_CONTINUE,ACTION_INCREASE : if ht[f]=1 then ht[f]:=0 else ht[f]:=1; }
      end;
 
      if (a<>b) then drawat(14,1,b,HD[b]^.Kr,HD[b]^.Name);
 
-  until (ch=#27) or (ch=#13);
+  until (ch=ACTION_EXIT) or (ch=ACTION_OK);
 
- if (ch=#27) then a:=255;
+ if (ch=ACTION_EXIT) then a:=255;
 
   window(1,1,80,25);
 
