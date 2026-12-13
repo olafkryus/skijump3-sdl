@@ -50,7 +50,7 @@ var
  mcluett : array[0..NumPl+1] of byte;
  luett : array[0..NumPl+1] of byte;
 
-  K : array[0..5] of word;
+  K : array[0..5] of SJ3UNIT.Key_type;
 
 (*
  haalarit : array[0..MaxOwnPl] of byte;
@@ -204,7 +204,7 @@ begin
     for temp:=1 to kothmaara do
      writeln(f2,kothpel[temp]);
 
-    for temp:=1 to 5 do writeln(f2,K[temp]); { n„ppiskomennot }
+    for temp:=1 to 5 do writeln(f2,SJ3UNIT.kword(K[temp])); { n„ppiskomennot }
 
    writeln(f2,windplace);
 
@@ -372,6 +372,7 @@ procedure ReadConfig;
 var f2 : text;
     str1 : string;
     temp : integer;
+    temp2 : word;
     CustomsetFileID : SJ3File.TFileID;
 begin
 
@@ -460,7 +461,10 @@ begin
   DefaultKeys(K);
 
   for temp:=1 to 5 do
-   readln(f2,K[temp]);
+  begin
+   readln(f2,temp2);
+   K[temp]:=SJ3UNIT.kvar(temp2);
+  end;
 
   readln(f2,windplace);
 
@@ -856,7 +860,7 @@ begin
 
  for temp:=1 to 5 do
   begin
-   ewritefont(308,temp*10+9,lstr(330+temp)+': '+keyname(K[temp]));
+   ewritefont(308,temp*10+9,lstr(330+temp)+': '+SJ3UNIT.keyname(K[temp]));
   end;
  fontcolor(247);
 
@@ -1574,7 +1578,7 @@ begin
    begin
     SJ3UNIT.readkbd(ch,ch2);
     if (ch=#0) and (ch2=#68) then begin cupslut:=true; ch:=#27; end;
-    if (not cjumper) and ((kword(ch,ch2)=K[2]) or (ch=#13)) then out:=true; { liikkeelle }
+    if (not cjumper) and ((ch2=K[2].B) or (ch=#13)) then out:=true; { liikkeelle }
     if (ch=#0) and (ch2=#63) and (
      (treeni) or
      ((wcup) and (cupstyle=1) and (index=NumPl) and (kierros=1) and (osakilpailu=1))
@@ -1592,9 +1596,9 @@ begin
 
    if (kulmalaskuri=0) and (not cjumper) then
     begin
-     if (kword(ch,ch2)=K[3]) then kulmalaskuri:=3000;
-     if (kword(ch,ch2)=K[4]) then kulmalaskuri:=2000;
-     if (kword(ch,ch2)=K[1]) then kulmalaskuri:=1000;
+     if (ch2=K[3].B) then kulmalaskuri:=3000;
+     if (ch2=K[4].B) then kulmalaskuri:=2000;
+     if (ch2=K[1].B) then kulmalaskuri:=1000;
 
      sx:=0;
      sy:=0;
@@ -1724,8 +1728,8 @@ begin
       if (cjumper) then
        begin
          { automatic jumper angle differentiating }
-        if (LentoAnim(kulma1) > 107) and (laskuri mod reflex = 0) then begin ch:=chr(hi(K[2])); ch2:=chr(lo(K[2])); end;
-        if (LentoAnim(kulma1) < 107) and (laskuri mod reflex = 0) then begin ch:=chr(hi(K[3])); ch2:=chr(lo(K[3])); end;
+        if (LentoAnim(kulma1) > 107) and (laskuri mod reflex = 0) then begin ch:=K[2].A; ch2:=K[2].B; end;
+        if (LentoAnim(kulma1) < 107) and (laskuri mod reflex = 0) then begin ch:=K[3].A; ch2:=K[3].B; end;
 
         temp:=FindLanding(Makikulma(x));
 
@@ -1759,11 +1763,11 @@ begin
 
 {       if (ch='T') then Landing:=1;
        if (ch='R') then Landing:=2; }
-       if (kword(ch,ch2)=K[4]) then Landing:=1;
-       if (kword(ch,ch2)=K[5]) then Landing:=2;
+       if (ch2=K[4].B) then Landing:=1;
+       if (ch2=K[5].B) then Landing:=2;
 
-       if (kword(ch,ch2)=K[3]) and (kulma1<=600) then kulma1:=kulma1+round(Ext(kulma1)/4);
-       if (kword(ch,ch2)=K[2]) and (Landing=0) and (kulma1>0) then kulma1:=kulma1-round(Ext(kulma1)/5);
+       if (ch2=K[3].B) and (kulma1<=600) then kulma1:=kulma1+round(Ext(kulma1)/4);
+       if (ch2=K[2].B) and (Landing=0) and (kulma1>0) then kulma1:=kulma1-round(Ext(kulma1)/5);
 
 {       if (ch='X') then pl:=0.1; }
 
@@ -1925,7 +1929,7 @@ begin
        If (Ponnistus>0) then inc(ponnistus);
 
         { start ponnistus! }
-       If (kword(ch,ch2)=K[1]) and (matka>-40) and (ponnistus=0) then
+       If (ch2=K[1].B) and (matka>-40) and (ponnistus=0) then
         begin
          inc(Ponnistus);
          { SoundOn[1]:=StartSound(Sound[1],1,False);}

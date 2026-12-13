@@ -184,10 +184,11 @@ function dayandtime(D1:Date;T1:Time):string;
 Function Luehaalarit(index,col:byte):byte;
 function injured:shortint;
 
-function keyname(chw:word):string;
-function kword(ch1,ch2:char):word;
-procedure DefaultKeys(var K:array of word);
-procedure ConfigureKeys(var K:array of word);
+function keyname(ch:Key_type):string;
+function kword(ch:Key_type):word;
+function kvar(chw:word):Key_type;
+procedure DefaultKeys(var K:array of Key_type);
+procedure ConfigureKeys(var K:array of Key_type);
 
 function crypt(arvo:longint;jarj:integer):string;
 function uncrypt(str0:string;jarj:integer):longint;
@@ -2019,13 +2020,9 @@ begin
 end;
 
 
-function keyname(chw:word):string;
+function keyname(ch:Key_type):string;
 var str1:string;
-    ch : key_type;
 begin
-
- ch.A:=chr(hi(chw));
- ch.B:=chr(lo(chw));
 
  str1:='NULL';
 
@@ -2068,27 +2065,43 @@ begin
 
 end;
 
-function kword(ch1,ch2:char):word;
+function kword(ch:Key_type):word;
 begin
 
- kword:=ord(ch1)*$100+ord(ch2);
+ kword:=ord(ch.A)*$100+ord(ch.B);
+
+end;
+
+function kvar(chw:word):Key_type;
+var ch : Key_type;
+begin
+
+ ch.A:=SJ3HELP.upch(chr(hi(chw)));
+ ch.B:=chr(lo(chw));
+
+ kvar:=ch;
 
 end;
 
 
-procedure DefaultKeys(var K:array of word);
+procedure DefaultKeys(var K:array of Key_type);
+const keyUp : Key_type = ( A: #0; B: #72 );
+      keyRight : Key_type = ( A: #0; B: #77 );
+      keyLeft : Key_type = ( A: #0; B: #75 );
+      keyT : Key_type = ( A: 'T'; B: #20 );
+      keyR : Key_type = ( A: 'R'; B: #19 );
 begin
 
-  K[1]:=kword(#0,#72);
-  K[2]:=kword(#0,#77);
-  K[3]:=kword(#0,#75);
-  K[4]:=kword('T',#20);
-  K[5]:=kword('R',#19);
+  K[1]:=keyUp;
+  K[2]:=keyRight;
+  K[3]:=keyLeft;
+  K[4]:=keyT;
+  K[5]:=keyR;
 
 end;
 
 
-procedure ConfigureKeys(var K:array of word);
+procedure ConfigureKeys(var K:array of Key_type);
 var leave2 : boolean;
     index2, temp, temp2, x, y : integer;
     str2 : string;
@@ -2141,18 +2154,18 @@ begin
 
             getkey(185,y,245,tch.A,tch.B);
 
-            str2:=keyname(kword(tch.A,tch.B));
+            str2:=keyname(tch);
 
             temp2:=0;
 
             for temp:=1 to 5 do
-             if (kword(tch.A,tch.B) = K[temp]) then temp2:=temp;
+             if ((tch.A = K[temp].A) or (tch.B = K[temp].B)) then temp2:=temp;
 
             if (temp2>0) and (temp2<>index2) then str2:='NULL';
 
            until (str2<>'NULL');
 
-           K[index2]:=kword(tch.A,tch.B);
+           K[index2]:=tch;
 
           end;
   6 : DefaultKeys(K);
